@@ -18,5 +18,12 @@ export function adapt(file,text){
   text=replace(text,'  return async (input, init) => {','  const wrapped = async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {')
   text=replace(text,'  };\n}\n\n/**\n * Agnostic','  };\n  return Object.assign(wrapped, "preconnect" in baseFetch && typeof baseFetch.preconnect === "function" ? { preconnect: baseFetch.preconnect.bind(baseFetch) } : {}) as typeof fetch;\n}\n\n/**\n * Agnostic')
  }
+ if(file==='notify.ts'){
+  text=replace(
+   text,
+   '/** Server酱 Turbo — lands in personal WeChat, zero app install. */\nexport function createServerChanChannel(options: {\n  sendKey: string;\n  fetchImpl?: NotifyFetch;\n}): NotifyChannel {\n  const fetchImpl = options.fetchImpl ?? defaultFetch;\n  return {\n    id: "serverchan",\n    async send(message) {\n      const body = new URLSearchParams({\n        title: message.title,\n        desp: message.markdown ?? message.text,\n      });\n      const result = await fetchImpl(`https://sctapi.ftqq.com/${options.sendKey}.send`, {',
+   'const SERVERCHAN_MAX_KEY_RE = /^scx-([1-9][0-9]{0,19})-(.+)$/;\nconst SERVERCHAN_SC3_KEY_RE = /^sctp(\\d+)t/;\n\n/** Resolve Server酱 endpoint for Max (`scx-`), SC3 (`sctp`), or Turbo (`SCT...`). */\nexport function resolveServerChanUrl(sendKey: string): string {\n  const key = sendKey.trim();\n  if (!key) {\n    throw new Error("Invalid ServerChan sendKey: sendKey must not be empty");\n  }\n  if (key.startsWith("scx-")) {\n    const match = SERVERCHAN_MAX_KEY_RE.exec(key);\n    if (!match) {\n      throw new Error("Invalid ServerChan Max sendKey format");\n    }\n    return `https://${match[1]}.max.ft07.com/${key}.send`;\n  }\n  if (key.startsWith("sctp")) {\n    const match = SERVERCHAN_SC3_KEY_RE.exec(key);\n    if (!match) {\n      throw new Error("Invalid ServerChan3 sendKey format");\n    }\n    return `https://${match[1]}.push.ft07.com/send/${key}.send`;\n  }\n  return `https://sctapi.ftqq.com/${key}.send`;\n}\n\n/** Server酱 (Turbo / SC3 / Max) — routes by sendKey prefix. */\nexport function createServerChanChannel(options: {\n  sendKey: string;\n  fetchImpl?: NotifyFetch;\n}): NotifyChannel {\n  const fetchImpl = options.fetchImpl ?? defaultFetch;\n  return {\n    id: "serverchan",\n    async send(message) {\n      const url = resolveServerChanUrl(options.sendKey);\n      const body = new URLSearchParams({\n        title: message.title,\n        desp: message.markdown ?? message.text,\n      });\n      const result = await fetchImpl(url, {'
+  )
+ }
  return text
 }

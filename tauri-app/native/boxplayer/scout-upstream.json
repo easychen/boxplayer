@@ -506,8 +506,8 @@
       "target": "native/boxplayer/upstream/notify.ts",
       "snapshot": "native/boxplayer/source-audit/scout-current/notify.ts.source",
       "sourceSha256": "8d9779989f38ec0c3c5071af0ce6a6055dd81c57cd49ab93a1a0a81a906e9c59",
-      "targetSha256": "8d9779989f38ec0c3c5071af0ce6a6055dd81c57cd49ab93a1a0a81a906e9c59",
-      "policy": "exact"
+      "targetSha256": "b1a751e0fb8eeace771b4cf26f1d463f528740974ff0ded09f351287cd7c4577",
+      "policy": "serverchan-max-compatibility"
     },
     {
       "source": "packages/workflow/src/pan115-cookie-client.ts",

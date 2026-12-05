@@ -190,7 +190,33 @@ export function createBarkChannel(options: {
   };
 }
 
-/** Server酱 Turbo — lands in personal WeChat, zero app install. */
+const SERVERCHAN_MAX_KEY_RE = /^scx-([1-9][0-9]{0,19})-(.+)$/;
+const SERVERCHAN_SC3_KEY_RE = /^sctp(\d+)t/;
+
+/** Resolve Server酱 endpoint for Max (`scx-`), SC3 (`sctp`), or Turbo (`SCT...`). */
+export function resolveServerChanUrl(sendKey: string): string {
+  const key = sendKey.trim();
+  if (!key) {
+    throw new Error("Invalid ServerChan sendKey: sendKey must not be empty");
+  }
+  if (key.startsWith("scx-")) {
+    const match = SERVERCHAN_MAX_KEY_RE.exec(key);
+    if (!match) {
+      throw new Error("Invalid ServerChan Max sendKey format");
+    }
+    return `https://${match[1]}.max.ft07.com/${key}.send`;
+  }
+  if (key.startsWith("sctp")) {
+    const match = SERVERCHAN_SC3_KEY_RE.exec(key);
+    if (!match) {
+      throw new Error("Invalid ServerChan3 sendKey format");
+    }
+    return `https://${match[1]}.push.ft07.com/send/${key}.send`;
+  }
+  return `https://sctapi.ftqq.com/${key}.send`;
+}
+
+/** Server酱 (Turbo / SC3 / Max) — routes by sendKey prefix. */
 export function createServerChanChannel(options: {
   sendKey: string;
   fetchImpl?: NotifyFetch;
@@ -199,11 +225,12 @@ export function createServerChanChannel(options: {
   return {
     id: "serverchan",
     async send(message) {
+      const url = resolveServerChanUrl(options.sendKey);
       const body = new URLSearchParams({
         title: message.title,
         desp: message.markdown ?? message.text,
       });
-      const result = await fetchImpl(`https://sctapi.ftqq.com/${options.sendKey}.send`, {
+      const result = await fetchImpl(url, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
         body: body.toString(),

@@ -21,4 +21,4 @@ for(const file of manifest.files){
  if(live&&hash(readFileSync(resolve(root,file.source)))!==file.sourceSha256)throw Error('Designated local source changed: '+file.source)
 }
 if(hash(readFileSync(resolve(app,'native/boxplayer/upstream/LICENSE')))!==manifest.licenseSha256)throw Error('Missing designated upstream license')
-console.log(`Verified ${manifest.files.length} designated workflow files: ${manifest.files.filter(f=>f.policy==='exact').length} exact, 4 host brand hooks, 1 Bun fetch compatibility adapter${live?', including live source hashes':''}.`)
+console.log(`Verified ${manifest.files.length} designated workflow files: ${manifest.files.filter(f=>f.policy==='exact').length} exact, 4 host brand hooks, 1 Bun fetch compatibility adapter, 1 ServerChan Max/SC3 compatibility adapter${live?', including live source hashes':''}.`)
